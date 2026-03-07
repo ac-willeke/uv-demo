@@ -14,9 +14,20 @@ A demo repository showcasing Python project development and packaging best pract
 **Table of Contents**
 
 - [Project Overview](#project-overview)
+  - [Key Features](#key-features)
+  - [Repository Structure](#repository-structure)
+- [Docker Configuration](#docker-configuration)
+  - [Workflow Statuses](#workflow-statuses)
 - [Getting Started](#getting-started)
-- [Development Setup](#development-setup)
+  - [Installation](#installation)
+- [Development](#development)
+  - [Prerequisites](#prerequisites)
+  - [Setup](#setup)
 - [Development Workflow](#development-workflow)
+  - [Code Quality Standards](#code-quality-standards)
+  - [GHA Workflows](#gha-workflows)
+  - [Local Development Commands](#local-development-commands)
+  - [Branch Protection](#branch-protection)
 - [Documentation](#documentation)
 - [Acknowledgements](#acknowledgements)
 - [License](#license)
@@ -41,11 +52,25 @@ This repository serves as a demonstration and learning resource. To use this as 
 ### Repository Structure
 <!-- Directory layout -->
 
-- `.github/workflows` - GHA for CI/CD pipelines, security scanning and dependency updates (see [GitHub Actions Workflows](#github-actions-workflows)).
-- `pyproject.toml` - Python package config, dependencies, and build settings
-- `Taskfile.yml` - Automated tasks for setting up the dev environment, running code quality checks and more. Run `task help` to see all available tasks or refer to the [Command Cheatsheet](./docs/command-cheatsheet.md).
+Important configurations files are listed below, full overview of the repository structure is available in the [Repository Structure](./docs/repo-structure.md) documentation.
 
-Full overview of the repository structure is available in the [Repository Structure](./docs/repo-structure.md) documentation.
+| File/Directory            | Purpose                             |
+|---------------------------|-------------------------------------|
+| `.devcontainer/`          | VS Code dev container configuration |
+| `.github/workflows/`      | GitHub Actions for CI/CD (see [GitHub Actions Workflows](#github-actions-workflows)).|
+| `pyproject.toml`          | Python package configuration, dependencies, and build settings |
+| `Taskfile.yml`    | Automated tasks for setting up the dev environment, running code quality checks and more. Run `task help` to see all available tasks or refer to the [Command Cheatsheet](./docs/command-cheatsheet.md). |
+
+## Docker Configuration
+<!-- Add only if applicable -->
+
+This project includes multiple Docker configurations to support development, testing and deployment:
+
+- **Development Container**: Configured via `.devcontainer/devcontainer.json` for use with VS Code Dev Containers and GitHub Codespaces
+- **Testing Container**: Docker Compose setup for local testing that reproduces the production environment. Start with `docker-compose up --build`
+- **Production Container**: [Dockerfile](./Dockerfile) for building production-ready container images, automatically deployed to GitHub Container Registry (GHCR) via GitHub Actions workflow: [./github/workflows/cd-docker.yml](./.github/workflows/cd-docker.yml)
+
+For detailed development container configuration and customization instructiosn, see the[setup-guide](./docs/setup-guide.md).
 
 ### Workflow Statuses
 
@@ -72,7 +97,6 @@ The **uv-demo** package is a minimal package with a single function that prints 
 > [!NOTE]
 > This package is published to Test PyPI for demonstration purposes. Test PyPI is a testing environment for package deployment without affecting the official PyPI index. If you're using this repo to test out your own deployment pipeline, make sure not to publish test versions to the official PyPI index.
 
-
 Install the demo package from Test PyPI:
 
 ```bash
@@ -96,8 +120,7 @@ docker run --rm ghcr.io/ac-willeke/uv-demo:latest
 # > Version: 0.0.1
 ```
 
-
-## Development Setup
+## Development
 <!-- For contributors -->
 
 > [!TIP]
@@ -151,6 +174,35 @@ extension
 
 ## Development Workflow
 
+1. **Setup**:
+   - Follow the setup instructions above or refer to the [Installation Guide](docs/installation.md).
+   - Follow the demo walkthrough in the [Quick Start Guide](docs/demo-quickstart.md)
+
+2. **Develop**:
+    - Create a branch for your feature or bug fix: `feat/<name>` or `fix/<name>`.
+    - Make your changes.For example develop package functions in `src/` or add notebooks to `notebooks/`.
+    - Ensure code meets the quality standards by running `task check`.
+    - Ensure tests are written for new features and pass `task test`.
+
+3. **Integrate**:
+    - Check that all CI tests pass locally with `task ci-local`.
+    - Push your branch to GitHub.
+    - Create a pull request against the `main` branch.
+    - Await review and merge; your branch will be automatically deleted after merging.
+
+4. **Deploy**:
+    - Create a git tag for releases (e.g., `v0.0.1`) using `task tag`.
+    - Create a PR from `release/<version>` to `main` to deploy the new release.
+    - Once merged to `main`, the CD workflows are triggered:
+        - CD Python automatically builds and publishes the package to Test PyPI.
+        - CD Docker builds and pushes the container image to GitHub Container Registry.
+
+5. **Clean up**:
+   - Clean up dev files and artifacts with `task clean`.
+   - Clean up local git:
+        - enable pruning: `git config --global fetch.prune true`
+        - delete merged branch locally: `git branch -d <branch-name>`
+
 ### Code Quality Standards
 
 Follow PEP8, use type hints, and include docstrings in reStructuredText format. All quality checks are automated through Task commands, pre-commit hooks and CI workflows.
@@ -169,8 +221,6 @@ The repository includes automated workflows for code quality, security, and depl
 | **Safety Scan** | `push`, `pull_request`, `schedule` | Python dependency vulnerability scanning |
 | **CodeQL Analysis** | `push`, `pull_request`, `schedule` | Code security analysis |
 | **Zizmor Security** | `push`, `pull_request` | GHA workflow security |
-
-
 
 The demo workflows can be customized or removed based on your specific project requirements. At minimum, I recommend including the **CI Python** workflow for code quality and testing, as well as the Security workflows: **CodeQL**, **Safety**, and **Zizmor**.
 
@@ -192,6 +242,10 @@ task run-docker       # Run in Docker container
 # Code formatting and security
 task format           # Format code with ruff
 task security         # Run security scans
+
+# Build and release
+task build            # Build Python package
+task tag              # Prepare a new release (create git tag)
 ```
 
 For more commands see: [Command Cheatsheet](./docs/command-cheatsheet.md)
@@ -199,6 +253,7 @@ For more commands see: [Command Cheatsheet](./docs/command-cheatsheet.md)
 ### Branch Protection
 
 The `main` branch is protected with the following rules:
+
 - Require pull request reviews before merging
 - Require status checks to pass before merging
 - Require branches to be up to date before merging
@@ -206,14 +261,21 @@ The `main` branch is protected with the following rules:
 ## Documentation
 <!-- Links to docs, API references, guides, troubleshooting tips -->
 
+- [Setup Guide](./docs/setup-guide.md)
+- [Demo Quick Start Guide](./docs/demo-quickstart.md)
+- [Code Quality and Security Standards](./docs/code-and-security-standards.md)
+- [Command Cheatsheet](./docs/command-cheatsheet.md)
+- [Repository Structure](./docs/repo-structure.md)
+- [Troubleshooting Guide](./docs/troubleshooting.md)
+- [Copilot instructions](./.github/copilot-instructions.md)
+
 ## Acknowledgements
 
 This project incorporates best practices from the Python and DevOps communities, including:
 
-- Astral-sh's [uv Documentation](https://docs.astral.sh/uv/) and Docker configuration example [astral-sh/uv-docker-example](https://github.com/astral-sh/uv-docker-example)
+- Astral-sh's [uv](https://docs.astral.sh/uv/) documentation and Docker configuration example [astral-sh/uv-docker-example](https://github.com/astral-sh/uv-docker-example)
 - Eric Riddoch's [Taking Python to Production](https://www.udemy.com/course/setting-up-the-linux-terminal-for-software-development/) course
 - Marvelous MLOps [MLOps with Databricks](https://www.youtube.com/results?search_query=marvelous+mlops) course
-
 
 ## License
 
