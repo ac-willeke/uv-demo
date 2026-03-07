@@ -1,67 +1,152 @@
-# Copilot Instructions
+# Copilot Instructions uv-demo
 
-This file provides guidelines for GitHub Copilot to assist in code and documentation generation for Python projects.
+This file provides guidelines for GitHub Copilot to assist in code generation.
 
-This file must be located in `.github/copilot-instructions.md`
+File location: `.github/copilot-instructions.md`
 
-## Project Overview
+## Repository Overview
 
-- Purpose: A demo repository showcasing Python project development and packaging best practices using UV.
-- Tech stack: Python, Docker, GitHub Actions
-- Target audience: Junior to mid-level developers learning Python package development and CI/CD
+Important folders:
+
+- /docs
+- /src
+
+Tech stack: Python, Docker, UV
 
 ## Documentation Standards
-- English, clear and concise, active voice
-- Maintain a neutral and professional tone
-- No exaggeration, promotional language, or superlatives
-- No emoticons or emojis
-- Avoid adverbs and adjectives
-- Avoid duplication and redundancy, link to existing docs instead or refer to official sources.
-- `/docs`: Python development guides and best practices
 
-## Python Standards
+- Technical, concise language - bullet points or tables
+- Never use emoticons or emojis
+- Code examples with proper syntax highlighting
+- Focus on what, how, and why - skip motivational language
+- Markdown format
 
-### Code Style
+## Git
+
+- **Types:** feat, fix, docs, refactor, chore
+- Example format for commit messages:
+    ```
+    type(scope): subject
+
+    body
+    ```
+- **Example:** `feat(db): add pgsql <database-name>`
+
+## Security
+
+- **Never include:** Passwords, API keys, private keys, connection strings with credentials
+
+- **Instead:** Reference Keeper/Azure Key Vault, use K8s Secrets, environment variables
+
+## Python
+
+- package manager default: uv 
+- package manager arcpy (ArcGIS Pro): conda
+
+### Python: UV environment setup
+- pyproject.toml available: `uv sync`
+- no pyproject.toml available: 
+
+    ```bash
+    # workspace root
+    uv init <env-name>
+    uv add package1 package2
+    uv lock && uv sync
+    ```
+- Structure:
+    ```
+    <project-name>/
+    ├── pyproject.toml
+    ├── uv.lock
+    └── README.md
+    ```
+
+
+
+### Python: Comments and Documentation
+
+- Keep inline comments minimal and concise
+- Do not remove existing comments
+- Always include docstrings for functions and classes
+- reStructuredText (reST) style docstrings (use :param and :return: tags)
+- Example of a docstring:
+
+    ```python
+    def example_function(param1, param2):
+        """
+        Example function that demonstrates the use of docstrings.
+
+        :param param1: An integer parameter.
+        :param param2: A string parameter.
+        :return: True if successful, False otherwise.
+        """
+        return True
+    ```
+
+### Python: Code Style
+
 - PEP8
+- line length: 88 characters
+- **Print/log statements:** keep on single line (no wrapping), line length unlimited for readability
 - Use double quotes for strings
-- Use f-strings for string formatting
+- Use f-strings for string formatting (print statements, etc)
 - Use `%` for string formatting in log messages
-- Add type hints to all functions and methods
-- Import order: standard library, third-party, local modules
+- Organize imports: standard library, third-party, local modules
 
-### Code Documentation
-- inline comments: Do not add explanatory comments to code unless requested
-- docstrings: reStructuredText (reST) style
-- docstrings for all functions, classes, and modules
+### Python: Performance Considerations
 
-### Performance
-- Use generators over lists for large datasets
-- Context managers for resource management
 - Avoid global variables
+- Prefer generators over lists for large datasets
+- Use context managers (with statements) for resource management
 - Use lazy evaluation where possible
 
-### Function Design
+### Python: Function Design
+
 - Use functional programming principles
-- Single responsibility functions
-- Functional programming principles (avoid classes unless requested)
+- Do not uses classes unless explicitly requested
+- Single responsibility principle for functions
 
-### Function Example
-```python
-def rename_columns(
-    df: DataFrame,
-    mapping: Dict[str, str],
-    **kwargs: Any
-) -> DataFrame:
-    """
-    Rename columns using mapping dictionary.
+### Python: Header templates
 
-    :param df: Input Spark DataFrame.
-    :param mapping: Dictionary mapping old to new column names.
-    :return: DataFrame with renamed columns.
-    """
-    for old_name, new_name in mapping.items():
-        if old_name in df.columns and old_name != new_name:
-            logger.info("RENAMING COLUMN: %s -> %s", old_name, new_name)
-            df = df.withColumnRenamed(old_name, new_name)
-    return df
+#### Python: Stand alone files
+
+- Located in `/scripts`
+- Header template for stand alone files:
+
+  ```python
+  # Name:           <name>.py
+  # Authors:        <name1>, <name2>
+  # Description:    <description>
+  # Requirements:   <requirements>
+  # - python env:   <conda env name or uv env name>
+  # - arcgispro:    ArcGIS Pro v.<version> (if applicable)
+  # - packages:     <list of special packages>
+  ```
+
+### Python: Modules and packages
+
+- Located in `/src`
+- __ini__.py does not need a header/module description.
+- Header template of modules:
+
+  ```python
+  """Module description"""
+  ```
+
+#### Python: Stand alone notebooks
+
+```markdown
+# Title
+
+**Authors**: name1, name2
+
+**Confluence**: [Confluence title](https://miljodir.atlassian.net/wiki/spaces/)
+
+**Description**: Description in 1-2 sentences or bullet points.
+
+**Requirements:**
+
+- python env:   conda env name or uv env name
+- arcgispro:    ArcGIS Pro v.%version% (if applicable)
+- packages:     list of special packages
 ```
