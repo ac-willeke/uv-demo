@@ -15,21 +15,21 @@ uv-demo = "uv_demo:main"
 
 [dependency-groups]
 dev = [
-  "deptry>=0.23.1",
-  "ipykernel>=6.29.5,<8",
-  "mypy>=1.18.2",
-  "pip>=25.2",
-  "pre-commit>=4.3.0",
-  "pytest>=8.4.2",
-  "pytest-cov>=7.0.0",
-  "ruff>=0.13.3",
-  "safety>=3.6.2",
-  "setuptools-scm>=9.2.0",
-  "zizmor>=1.14.2",
+  "deptry>=0.25.1",
+  "ipykernel>=7.2.0,<8",
+  "mypy>=1.20.2",
+  "pip>=26.0.1",
+  "pre-commit>=4.6.0",
+  "pytest>=9.0.3",
+  "pytest-cov>=7.1.0",
+  "ruff>=0.15.11",
+  "safety>=3.7.0",
+  "setuptools-scm>=10.0.5",
+  "zizmor>=1.24.1",
 ]
 
 [build-system]
-requires = ["setuptools>=61", "setuptools-scm"]
+requires = ["setuptools>=82.0.1", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
